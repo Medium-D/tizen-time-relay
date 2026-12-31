@@ -1,0 +1,28 @@
+services:
+  tizen-time-relay:
+    container_name: tizen-time-relay
+    image: tizen-time-relay:local
+    build: .
+    restart: unless-stopped
+    init: true
+    mac_address: "${RELAY_MAC:?Set RELAY_MAC in .env}"
+    environment:
+      RELAY_IP: "${RELAY_IP:?Set RELAY_IP in .env}"
+      TV_IP: "${TV_IP:?Set TV_IP in .env}"
+      ROUTER_DNS: "${ROUTER_DNS:?Set ROUTER_DNS in .env}"
+    # The proxy resolves the real upstream via the router, not its own
+    # overridden DNS. Never point router DNS at this container.
+    dns:
+      - "${ROUTER_DNS:?Set ROUTER_DNS in .env}"
+    networks:
+      time-lan:
+        ipv4_address: "${RELAY_IP:?Set RELAY_IP in .env}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+networks:
+  time-lan:
+    external: true
+    name: "${MACVLAN_NETWORK:-tizen-time-net}"

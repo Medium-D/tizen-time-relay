@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.pcap
+*.pcapng
+*.log
+.DS_Store
